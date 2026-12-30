@@ -1,6 +1,6 @@
 'use strict';
 /* Stop — cada jogador é uma letra. Site + APK iguais ao espaço aprovado.
-   Login obrigatório + assinatura R$ 5/mês (auth.js); sala por código via mensagens (ntfy.sh). */
+   Solo offline; sala por código via mensagens (ntfy.sh), sem login. */
 const CATEGORIES=['Nome','País','Cidade','Animal','Comida','Fruta','Filme/Série','Música','Objeto','Profissão','Marca','Cor','Esporte','Personagem','Verbo'];
 const POOL='ABCDEFGHIJLMNOPRSTUV';
 const ROUND_SECONDS=180;
@@ -126,8 +126,8 @@ function renderHome(){
     <button class="btn wide" id="bt" style="margin-top:1rem;padding:.8rem">${ICON.search} Procurar aparelhos por Bluetooth</button>
     ${btMsg?`<p class="small" style="margin:.75rem 0 0;font-weight:600">${esc(btMsg)}</p>`:''}
   </section>
-  <button class="apoie" id="apoie">Assinatura</button>
-  <p class="footer-note">Temas: ${CATEGORIES.join(' · ')} — 3 minutos por rodada, ou até alguém gritar STOP.<br>Assinatura R$ 5/mês. v1.1</p>`;
+  <button class="apoie" id="apoie"><span class="heart">♥</span> Apoie o projeto</button>
+  <p class="footer-note">Temas: ${CATEGORIES.join(' · ')} — 3 minutos por rodada, ou até alguém gritar STOP.<br>Grátis, sem login. v1.0</p>`;
   app.querySelectorAll('[data-letter]').forEach(b=>b.onclick=()=>{myLetter=b.dataset.letter;store.set('stop-my-letter',myLetter);renderHome();});
   app.querySelectorAll('[data-color]').forEach(b=>b.onclick=()=>{myColor=b.dataset.color;store.set('stop-my-color',myColor);renderHome();});
   app.querySelectorAll('[data-players]').forEach(b=>b.onclick=()=>{playerCount=+b.dataset.players;store.set('stop-player-count',playerCount);renderHome();});
@@ -151,7 +151,21 @@ async function searchBluetooth(){
   }catch(e){btMsg='Nenhum aparelho escolhido. Sem problema: cria a sala e passa o código pra quem tá do lado.';}
   renderHome();
 }
-function openApoie(){window.StopAuth.openAssinatura();}
+function openApoie(){
+  const p=window.STOP_PIX;
+  $('#modal').innerHTML=`<div class="modal-back" id="apoie-back"><div class="modal-card">
+    <h2><span style="color:var(--accent)">♥</span> Apoie o projeto</h2>
+    <p class="small dim">O Stop é grátis pra todo mundo. Se quiser apoiar, manda um Pix de qualquer valor:</p>
+    <div class="qr"><svg viewBox="-4 -4 ${p.qrSize+8} ${p.qrSize+8}" role="img" aria-label="QR Pix"><rect x="-4" y="-4" width="${p.qrSize+8}" height="${p.qrSize+8}" fill="#fff"/><path d="${p.qrPath}" fill="#123038"/></svg></div>
+    <p class="pix-key">${esc(p.key)}</p>
+    <div class="row" style="justify-content:center">
+      <button class="btn violet" id="copy-pix">Copiar chave</button>
+      <button class="btn" id="close-apoie">Fechar</button>
+    </div></div></div>`;
+  $('#close-apoie').onclick=()=>$('#modal').innerHTML='';
+  $('#apoie-back').onclick=e=>{if(e.target.id==='apoie-back')$('#modal').innerHTML='';};
+  $('#copy-pix').onclick=async e=>{try{await navigator.clipboard.writeText(p.key);e.target.textContent='Copiado!';}catch(err){e.target.textContent='Copia a chave acima';}};
+}
 
 /* ---------- SOLO ---------- */
 function startSolo(){
@@ -374,7 +388,7 @@ function renderLobby(){
     <button class="btn primary wide" id="start">${ICON.play} ${n===1?'Começar mesmo assim':n===2?'Começar de 2':'Começar a partida'}</button>`
     :'<div class="dots"><span></span><span style="animation-delay:.15s"></span><span style="animation-delay:.3s"></span></div>'}
   </section>
-  <button class="apoie" id="apoie">Assinatura</button>`;
+  <button class="apoie" id="apoie"><span class="heart">♥</span> Apoie o projeto</button>`;
   bindLeave();$('#apoie').onclick=openApoie;
   if(isHost){
     app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{room.state.totalRounds=+b.dataset.r;totalRounds=+b.dataset.r;broadcast();syncGameFromState(publicState());renderLobby();});
@@ -534,7 +548,7 @@ function renderReveal(){
   }
   app.innerHTML=`${confetti()}${topRow(isFinal?'Fim de jogo':`Rodada ${game.round} de ${game.totalRounds}`)}
     ${head}${scoreRows}${answersHtml}${actions}
-    <button class="apoie" id="apoie">Assinatura</button>`;
+    <button class="apoie" id="apoie"><span class="heart">♥</span> Apoie o projeto</button>`;
   bindLeave();$('#apoie').onclick=openApoie;
   app.querySelectorAll('[data-count]').forEach(el=>{
     const target=+el.dataset.count,t0=performance.now();
@@ -552,4 +566,4 @@ function renderReveal(){
   };
   window.scrollTo(0,0);
 }
-window.StopAuth.start(renderHome);
+renderHome();
